@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -7,9 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
-namespace WindowsFormsApp1
+namespace Pr_18
 {
     public partial class Form1 : Form
     {
@@ -18,67 +17,129 @@ namespace WindowsFormsApp1
             InitializeComponent();
         }
 
-        private void btnStart_Click(object sender, EventArgs e)
+        private void Form1_Load(object sender, EventArgs e)
         {
-            //MessageBox.Show("Это был байт. Малой, теряйся отсюда.", "Сообщение", MessageBoxButtons.OK, MessageBoxIcon.Asterisk); //мадальное окно
-            //lbl.Visible = true;
-            //textBox1.Visible = true;
-            //textBox1.Text = "Какое-то сообщение";
-            string str = textBox1.Text;
-            MessageBox.Show(str,"Сообщение", MessageBoxButtons.OK, MessageBoxIcon.Asterisk); //мадальное окно
-            //textBox1.Enabled = false;
         }
 
-        private void lbl_Click(object sender, EventArgs e)
+        private void label1_Click(object sender, EventArgs e)
         {
-
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
-
         }
 
-        private void Form1_Load(object sender, EventArgs e)
+        private void label2_Click(object sender, EventArgs e)
         {
-            //lbl.Visible = false; //элементы невидимы
-            //textBox1.Visible = false;
         }
 
-        private void Clear_Click(object sender, EventArgs e)
+        private void Calculator_Click(object sender, EventArgs e)
         {
-            textBox1.Text = string.Empty; //очистка текста
         }
 
-        private void exitt_Click(object sender, EventArgs e)
+        private void toolStripLabel1_Click(object sender, EventArgs e)
         {
-            Close(); //закроет только то окно, где будет вызвано/закрыть окно
-            Application.Exit(); //второй способ закрытия, только уже целого приложения. Закрывает приложение из любого окна
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+        }
+
+        private void фаToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+        }
+
+        private void textBox3_TextChanged(object sender, EventArgs e)
+        {
+        }
+
+        private void очиститьToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            textBox1.Clear();
+            textBox2.Clear();
+            textBox3.Clear();
         }
 
         private void выходToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            exitt_Click(sender, e);
+            Close();
         }
 
-        private void нажмиМеняToolStripMenuItem_Click(object sender, EventArgs e)
+        private void решениеToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            
+            Result();
         }
 
-        private void нажмиМеняToolStripMenuItem1_Click(object sender, EventArgs e)
+        private void textBox1_TextChanged_1(object sender, EventArgs e)
         {
-            btnStart_Click(sender, e);
+            Result();
         }
 
-        private void очиститьToolStripMenuItem1_Click(object sender, EventArgs e)
+        private void textBox2_TextChanged(object sender, EventArgs e)
         {
-            Clear_Click(sender, e);
         }
 
-        private void выходToolStripMenuItem1_Click(object sender, EventArgs e)
+        private double CalculateResult(double a, double b)
         {
-            exitt_Click(sender, e);
+            double v1 = a + Math.Sqrt(a * b);
+            double v2 = Math.Sqrt(Math.Pow(a, 2) + a * b);
+            double v3 = Math.Sqrt(Math.Pow(b, 2) + a * Math.Pow(b, 2));
+            double v4 = b + Math.Sqrt(a * b);
+            double v5 = Math.Sqrt(Math.Pow(a, 3) * b);
+            double v6 = Math.Pow(b, 3) + Math.Sqrt(Math.Pow(b, 3) * a);
+            double v7 = 2 * a * b;
+            double diff = v1 / v2 - v3 / v4;
+            if (diff == 0)
+                throw new DivideByZeroException("Невозможно возвести 0 в степень -2.");
+            return Math.Pow(diff, -2) - v5 + v6 / v7;
+        }
+
+        private void Result()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(textBox1.Text) || string.IsNullOrWhiteSpace(textBox2.Text))
+                {
+                    textBox3.Text = "";
+                    MessageBox.Show("Не корретный ввод!", "Изменение", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                double a = Convert.ToDouble(textBox1.Text);
+                double b = Convert.ToDouble(textBox2.Text);
+
+                if (a < 0 || b < 0)
+                {
+                    MessageBox.Show("Значения a и b должны быть >= 0", "Ошибка ввода", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    textBox3.Text = "";
+                    return;
+                }
+
+                if (a * b < 0) // на самом деле это уже покрывается a<0 || b<0, но оставим на всякий
+                {
+                    MessageBox.Show("Произведение a·b не может быть отрицательным", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    textBox3.Text = "";
+                    return;
+                }
+
+                double result = CalculateResult(a, b);
+                textBox3.Text = result.ToString("0.#####");
+            }
+            catch (FormatException)
+            {
+                MessageBox.Show("Пожалуйста, введите числовые значения в поля a и b.", "Некорректный ввод", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                textBox3.Text = "";
+            }
+            catch (DivideByZeroException ex)
+            {
+                MessageBox.Show("Произошло деление на ноль:\n" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                textBox3.Text = "";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Произошла ошибка:\n" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                textBox3.Text = "";
+            }
         }
     }
 }
